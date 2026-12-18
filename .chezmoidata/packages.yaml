@@ -117,14 +117,17 @@ tools:
     mise: worktrunk
     version: {devpod: "0.74.0"}
   # --- CPTS: Exegol attack boxes (~/dev/cpts/cpts-prep) ---------------------
-  # Not in mise's registry, so through the pipx backend, which uses uv.
-  - cmd: uv
+  # Not in mise's registry, so through mise's pipx backend. pipx itself comes
+  # from the package manager: mise's own uv fails its attestation check.
+  - cmd: pipx
+    system: true
+    pkg: {arch: python-pipx}
     hosts: [macos, cachyos]
   - cmd: exegol
     mise: pipx:exegol
-    deps: [uv]
+    deps: [pipx]
     hosts: [macos, cachyos]
   - cmd: exegol-mcp
     mise: pipx:exegol-mcp
-    deps: [uv]
+    deps: [pipx]
     hosts: [macos, cachyos]
