@@ -61,11 +61,14 @@ EOF
 # The cache and state dirs come along for the ride because they are derived
 # from $HOME, which sudo hands root unchanged on macOS -- without this root
 # writes root-owned files into ~/Library/Caches/mise and every later user-run
-# mise command fails on them.
+# mise command fails on them. uv (behind the pipx: backend) has the same
+# problem with its cache and the Pythons it downloads.
 sudo_mise() {
   sudo env MISE_DATA_DIR="$SYSTEM_DATA_DIR" \
            MISE_CACHE_DIR="$SYSTEM_DATA_DIR/cache" \
            MISE_STATE_DIR="$SYSTEM_DATA_DIR/state" \
+           UV_CACHE_DIR="$SYSTEM_DATA_DIR/cache/uv" \
+           UV_PYTHON_INSTALL_DIR="$SYSTEM_DATA_DIR/uv-python" \
            mise "$@"
 }
 

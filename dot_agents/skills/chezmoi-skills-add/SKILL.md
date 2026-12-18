@@ -71,7 +71,7 @@ the chezmoi-skills-update skill instead of step 2's `re-add`.
      <name>: [cachyos]
    ```
    A skill not listed goes everywhere, so a shared skill needs no entry. Hosts
-   are `macos`, `cachyos`, `parrotos`, `devpod`, `other` (the current one is in
+   are `macos`, `cachyos`, `devpod`, `other` (the current one is in
    `~/.config/chezmoi/chezmoi.toml`). Skip the question when the skill is
    plainly portable.
 

@@ -68,6 +68,16 @@ tools:
     system: true
     cask: true
     hosts: [macos, cachyos]
+  # Docker for Exegol. OrbStack on the Mac (Exegol's docs prefer it to Docker
+  # Desktop); the engine from pacman on CachyOS, user in the docker group.
+  - cmd: orb
+    system: true
+    cask: true
+    pkg: {default: orbstack}
+    hosts: [macos]
+  - cmd: docker
+    system: true
+    hosts: [cachyos]
   # git's prompt helper (__git_ps1) and completions for the devpod's bash.
   - cmd: bash-completion
     system: true
@@ -106,3 +116,15 @@ tools:
   - cmd: wt
     mise: worktrunk
     version: {devpod: "0.74.0"}
+  # --- CPTS: Exegol attack boxes (~/dev/cpts/cpts-prep) ---------------------
+  # Not in mise's registry, so through the pipx backend, which uses uv.
+  - cmd: uv
+    hosts: [macos, cachyos]
+  - cmd: exegol
+    mise: pipx:exegol
+    deps: [uv]
+    hosts: [macos, cachyos]
+  - cmd: exegol-mcp
+    mise: pipx:exegol-mcp
+    deps: [uv]
+    hosts: [macos, cachyos]

@@ -1,6 +1,6 @@
 {{- /* Prompted once at `chezmoi init`, then stored in
        ~/.config/chezmoi/chezmoi.toml. Selects fish/host/<name>/. */ -}}
-{{- $host := promptStringOnce . "host" "Host identity (macos/cachyos/parrotos/devpod/other)" -}}
+{{- $host := promptStringOnce . "host" "Host identity (macos/cachyos/devpod/other)" -}}
 
 {{- /* "darwin", "linux-parrot", "linux-cachyos".
        https://www.chezmoi.io/user-guide/machines/linux/ */ -}}

@@ -1,6 +1,6 @@
 # dotfiles
 
-My config for macOS, CachyOS, ParrotOS and a work devpod, managed with
+My config for macOS, CachyOS and a work devpod, managed with
 [chezmoi](https://www.chezmoi.io/). This repo is the chezmoi *source
 directory*; it lives at `~/.local/share/chezmoi` and its contents map to
 `$HOME` — `dot_config/fish/config.fish` becomes `~/.config/fish/config.fish`.
@@ -16,7 +16,7 @@ and writes every config into place. To skip the prompt (the key is the prompt
 text, not the variable name):
 
 ```bash
-chezmoi init --apply --promptString "Host identity (macos/cachyos/parrotos/devpod/other)=macos" taherjerbi
+chezmoi init --apply --promptString "Host identity (macos/cachyos/devpod/other)=macos" taherjerbi
 ```
 
 Day to day:
@@ -42,7 +42,7 @@ The source dir is `/mnt/persistent/dotfiles` rather than
 
 ```bash
 git clone https://github.com/taherjerbi/dotfiles /mnt/persistent/dotfiles
-chezmoi init --source /mnt/persistent/dotfiles --promptString "Host identity (macos/cachyos/parrotos/devpod/other)=devpod"
+chezmoi init --source /mnt/persistent/dotfiles --promptString "Host identity (macos/cachyos/devpod/other)=devpod"
 chezmoi diff && chezmoi apply
 ```
 
@@ -69,13 +69,12 @@ ad-hoc sniffing. All three are set at `chezmoi init` and stored in
 | value        | set from                | used for                                     |
 | ------------ | ----------------------- | -------------------------------------------- |
 | `.host`      | the init prompt         | telling machines apart when nothing else can |
-| `.osid`      | `/etc/os-release`       | OS and distro, e.g. `linux-parrot`           |
+| `.osid`      | `/etc/os-release`       | OS and distro, e.g. `linux-cachyos`          |
 | `.pkgfamily` | `/etc/os-release`       | which package manager to drive               |
 
 Reach for `.osid` or `.pkgfamily` when the OS or distro decides it; `.host` is
 the escape hatch for everything else. It's one word — `macos`, `cachyos`,
-`parrotos`, `devpod`, or `other` for a machine that should get shared config
-only — and
+`devpod`, or `other` for a machine that should get shared config only — and
 it drives:
 
 - **fish.** `fish/conf.d/00-host.fish.tmpl` renders it into `$DOTS_HOST` and
