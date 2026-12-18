@@ -1,0 +1,171 @@
+# Exegol configuration
+# Full documentation: https://docs.exegol.com/wrapper/configuration#configuration-file
+
+# Volume path can be changed at any time but existing containers will not be affected by the update
+volumes:
+    # The my-resources volume is a storage space dedicated to the user to customize his environment and tools. This volume can be shared across all exegol containers.
+    # Attention! The permissions of this folder (and subfolders) will be updated to share read/write rights between the host (user) and the container (root). Do not modify this path to a folder on which the permissions (chmod) should not be modified.
+    my_resources_path: {{ .chezmoi.homeDir }}/.exegol/my-resources
+    
+    # Exegol resources are data and static tools downloaded in addition to docker images. These tools are complementary and are accessible directly from the host.
+    exegol_resources_path: {{ .chezmoi.homeDir }}/.exegol/exegol-resources
+    
+    # Exegol images are the source of the exegol environments. These sources are needed when locally building an exegol image.
+    exegol_images_path: {{ .chezmoi.homeDir }}/.exegol/exegol-images
+    
+    # When containers do not have an explicitly declared workspace, a dedicated folder will be created at this location to share the workspace with the host but also to save the data after deleting the container
+    private_workspace_path: {{ .chezmoi.homeDir }}/.exegol/workspaces
+    
+    # Folder on the host where the sentinel logs from the exegol containers will be stored. Please note that these logs may contain sensitive data. (Optional Enterprise feature)
+    sentinel_path: {{ .chezmoi.homeDir }}/.exegol/sentinel
+
+config:
+    # Enables automatic check for wrapper updates
+    auto_check_update: True
+    
+    # Interactively ask the user to acknowledge the available wrapper update
+    interactive_update_warning: True
+    
+    # Automatically remove outdated image when they are no longer used
+    auto_remove_image: True
+    
+    # Automatically modifies the permissions of folders and sub-folders in your workspace by default to enable file sharing between the container with your host user.
+    auto_update_workspace_fs: False
+    
+    # Default shell command to start
+    default_start_shell: zsh
+    
+    # Enable Exegol resources
+    enable_exegol_resources: True
+    
+    # Change the configuration of the shell logging functionality
+    shell_logging:
+        # Always enable shell logging
+        always_enable: True
+    
+        #Choice of the method used to record the sessions (script or asciinema)
+        logging_method: asciinema
+        
+        # Enable automatic compression of log files (with gzip)
+        enable_log_compression: True
+    
+    # Change the configuration of the shell logging functionality (Enterprise optional add-on)
+    sentinel:
+        # Enable sentinel logging by default on any new container
+        enabled_by_default: False
+        
+        # If the logs agent (e.g. Splunk Universal Forwarder, Elastic lightweight data shipper, Fluentd data collector etc) belongs to a different group than the user, it is possible to share the log files in read-only mode with another group.
+        # Use -1 to refer to the group of the user who is using exegol.
+        # Only available for UNIX systems
+        log_group_gid: -1
+        
+        # Sentinel profiles configuration path
+        component_path: {{ .chezmoi.homeDir }}/.exegol/components/sentinel
+        
+        # Sentinel default profile
+        default_profile: ''
+
+        # When to refresh sentinel sources. One of: on_restart, disabled
+        update_strategy: on_restart
+
+        # Log rotation settings for sentinel JSONL logs. Used when a profile does not define its own log_rotation block.
+        log_rotation:
+            # Enable automatic rotation of the sentinel log file
+            enabled: True
+
+            # Rotate the log file once it reaches this size (bytes, or a unit suffix like "100MB" / "512KB")
+            max_size: 100MB
+
+            # Maximum number of rotated log files to keep (0 = keep all)
+            max_files: 0
+
+            # Compress rotated log files with gzip
+            compress: True
+
+        # Terminal output capture settings for sentinel audit events. Used when a profile does not define its own log_output block.
+        log_output:
+            # Record the terminal output of every command in its audit event.
+            # When disabled, and unless a profile declares an output_capture action, no session recorder is started at all.
+            enabled: True
+
+            # Keep at most this much cleaned output per command (bytes, or a unit suffix like "4KB" / "64KB")
+            max_size: 4KB
+
+            # Which end of an oversized output to keep: head, tail, or both (half the budget on each end)
+            truncation: both
+
+        # Additional sentinel profile sources. Each key is a source name that doubles as a
+        # directory name under component_path (allowed characters: A-Z a-z 0-9 _ -).
+        # The reserved key 'core' cannot be redefined. Git URLs accept https, http and
+        # SSH (ssh://… or git@host:org/repo.git the host user's SSH keys are used).
+        # The 'local' drop-in source is written here on first setup; your
+        # customisations are preserved on config upgrades. Remove an entry to disable it.
+        sources:
+            local:
+              path: {{ .chezmoi.homeDir }}/.exegol/components/sentinel/local
+        # Examples (uncomment and adapt):
+        #    team-profiles:
+        #        git: https://example.com/org/sentinel-profiles.git
+        #        ref: v1.0            # optional branch, tag or commit SHA
+        #    private-ssh:
+        #        git: git@github.com:org/sentinel-profiles.git
+        #    onprem:
+        #        path: /opt/sentinel-profiles
+
+    # Configure your Exegol container profiles (named sets of container-shape defaults).
+    profile:
+        # Container profile configuration path. Drop a <name>.yml file in the 'local'
+        # sub-directory to define a profile; list them with `exegol info --profile`.
+        component_path: {{ .chezmoi.homeDir }}/.exegol/components/profiles
+
+        # Additional container profile sources. Each key is a source name that doubles as a
+        # directory name under component_path (allowed characters: A-Z a-z 0-9 _ -).
+        # The reserved key 'core' cannot be redefined. Git URLs accept https, http and
+        # SSH (ssh://… or git@host:org/repo.git the host user's SSH keys are used).
+        # The 'local' drop-in source is written here on first setup; your
+        # customisations are preserved on config upgrades. Remove an entry to disable it.
+        sources:
+            local:
+              path: {{ .chezmoi.homeDir }}/.exegol/components/profiles/local
+        # Examples (uncomment and adapt):
+        #    team-profiles:
+        #        git: https://example.com/org/container-profiles.git
+        #        ref: v1.0            # optional branch, tag or commit SHA
+        #    private-ssh:
+        #        git: git@github.com:org/container-profiles.git
+        #    onprem:
+        #        path: /opt/container-profiles
+
+    # Configure your Exegol Desktop
+    desktop:
+        # Enables or not the desktop mode by default.
+        # The CLI --desktop option always ENABLES the feature; set this to False to turn the desktop off.
+        enabled_by_default: False
+        
+        # Default desktop protocol,can be "http", or "vnc" (additional protocols to come in the future, check online documentation for updates).
+        default_protocol: http
+        
+        # Desktop service is exposed on localhost by default. If set to true, services will be exposed on localhost (127.0.0.1) otherwise it will be exposed on 0.0.0.0. This setting can be overwritten with --desktop-config
+        localhost_by_default: True
+    
+    # Configure your Exegol networks
+    network:
+    
+        # Default network mode for any new container
+        default_network: host
+        
+        # Fallback bridge network mode
+        # If the default network (host) mode cannot be used, a "bridge" network will automatically be selected as a replacement. (This mode can be "nat" or "docker")
+        fallback_network: nat
+        
+        # Network range dedicated for exegol containers
+        # Each new container using 'nat' network will have a dedicated smaller sub-network within this range (default to the last private /16 class B available)
+        exegol_dedicated_range: 172.31.0.0/16
+        
+        # Exegol dedicated sub-network netmask.
+        # By default, docker creates huge subnets, but exegol overrides this by using a much smaller subnet mask to optimize the use of network slots. (default to /28 with CIDR format)
+        exegol_default_netmask: 28
+
+    # List of custom images from non-official private registry. (Enterprise feature) More info here: https://docs.exegol.com/wrapper/configuration#custom-images
+    custom_images:
+    #  - docker.io/user/registry
