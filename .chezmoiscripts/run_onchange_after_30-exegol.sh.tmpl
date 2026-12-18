@@ -1,0 +1,17 @@
+{{- if has .host (list "macos" "cachyos") -}}
+#!/usr/bin/env bash
+# Exegol (attack boxes for CPTS prep) and its MCP server, per user with pipx
+# into ~/.local/bin, as Exegol's docs install it. Not system-wide through mise:
+# Exegol bind-mounts files from its own install dir into every container, and
+# OrbStack only shares paths such as $HOME with them, not /usr/local.
+# Upgrade with `pipx upgrade-all`.
+set -euo pipefail
+PATH="/opt/homebrew/bin:$PATH"
+if ! command -v pipx >/dev/null 2>&1; then
+  echo "pipx is not installed; skipping Exegol. See the package script." >&2
+  exit 0
+fi
+for pkg in exegol exegol-mcp; do
+  pipx list --short 2>/dev/null | grep -q "^$pkg " || pipx install "$pkg"
+done
+{{ end -}}

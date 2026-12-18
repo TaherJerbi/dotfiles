@@ -117,17 +117,11 @@ tools:
     mise: worktrunk
     version: {devpod: "0.74.0"}
   # --- CPTS: Exegol attack boxes (~/dev/cpts/cpts-prep) ---------------------
-  # Not in mise's registry, so through mise's pipx backend. pipx itself comes
-  # from the package manager: mise's own uv fails its attestation check.
+  # pipx for exegol and exegol-mcp, which run_onchange_after_30-exegol.sh
+  # installs per user. Not through mise: mise's installs live under
+  # /usr/local, and Exegol bind-mounts its own files into containers, which
+  # OrbStack can only do from paths it shares, such as $HOME.
   - cmd: pipx
     system: true
     pkg: {arch: python-pipx}
-    hosts: [macos, cachyos]
-  - cmd: exegol
-    mise: pipx:exegol
-    deps: [pipx]
-    hosts: [macos, cachyos]
-  - cmd: exegol-mcp
-    mise: pipx:exegol-mcp
-    deps: [pipx]
     hosts: [macos, cachyos]
