@@ -116,6 +116,8 @@ tools:
   - cmd: wt
     mise: worktrunk
     version: {devpod: "0.74.0"}
+  - cmd: opencode
+    hosts: [macos, cachyos]
   # --- CPTS: Exegol attack boxes (~/dev/cpts/cpts-prep) ---------------------
   # pipx for exegol and exegol-mcp, which run_onchange_after_30-exegol.sh
   # installs per user. Not through mise: mise's installs live under
